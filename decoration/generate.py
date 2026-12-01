@@ -16,20 +16,16 @@ import urllib.request
 from pathlib import Path
 
 DESIGN_SYSTEM = "https://raw.githubusercontent.com/pavver/operator-design-system/{ref}/{path}"
-DESIGN_SYSTEM_REF = "220c6c63aca699f000fcd69be6e6b12833e6b60d"
-MATERIAL = (
-    "https://raw.githubusercontent.com/google/material-design-icons/master/"
-    "symbols/web/{name}/materialsymbolssharp/{name}_20px.svg"
-)
+DESIGN_SYSTEM_REF = "35f1c3b589d0f45afb33ea01a6f5b9ee31733708"
 
 THEME_ID = "pavver"
 THEME_NAME = "pavver"
 
-# Icons the design system already ships; the others come straight from Material Symbols Sharp.
-DESIGN_SYSTEM_ICONS = {"close": "close", "minimize": "remove"}
-MATERIAL_ICONS = {"maximize": "crop_square", "restore": "filter_none"}
+# Window button icons of the design system TitleBar (docs/components/title-bar.md).
+DESIGN_SYSTEM_ICONS = {"close": "close", "minimize": "remove", "maximize": "crop_square",
+                       "restore": "filter_none"}
 
-# Window decoration geometry in DU, until the design system has a window title bar component.
+# Title bar geometry in DU, the defaults of the design system TitleBar (docs/components/title-bar.md).
 TITLE_HEIGHT_DU = 8.0  # row_compact
 BUTTON_WIDTH_DU = 12.0
 # Material glyphs fill different parts of their box, so each icon gets the size token that makes
@@ -40,12 +36,13 @@ ICON_DU_TOKENS = {
     "maximize": "icon_small",
     "restore": "icon_small",
 }
-# Like Windows 10: no visible frame and a large soft shadow, equal on every side.
-SHADOW_RADIUS = 72
+# The raised shadow of docs/foundations/elevation.md: `raised_shadow` wide, even on every side,
+# `shadow` at 45% at the edge (28% for an inactive window), with this falloff.
+SHADOW_WIDTH_TOKEN = "raised_shadow"
 SHADOW_OFFSET = 0
 SHADOW_ALPHA_ACTIVE = 0.45
 SHADOW_ALPHA_INACTIVE = 0.28
-# Share of the edge opacity at each distance from the window, close to a Gaussian blur.
+# Share of the edge opacity at each share of the shadow width, close to a Gaussian blur.
 SHADOW_FALLOFF = ((0.0, 1.0), (0.1, 0.75), (0.25, 0.45), (0.45, 0.2), (0.7, 0.06), (1.0, 0.0))
 
 # The application icon on the left: Aurorae draws it to fit its button, so the button width sets its size.
@@ -77,6 +74,13 @@ def px(du: float, du_points: float) -> int:
     return int(value)
 
 
+def color_alpha(color: str) -> tuple[str, float]:
+    """`#RRGGBB` and the alpha of `#RRGGBBAA` (1 when absent), so a palette alpha weakens the shadow."""
+    color = color.lstrip("#")
+    alpha = int(color[6:8], 16) / 255 if len(color) == 8 else 1.0
+    return "#" + color[:6], alpha
+
+
 def rgb(color: str) -> str:
     color = color.lstrip("#")
     return ",".join(str(int(color[i:i + 2], 16)) for i in (0, 2, 4))
@@ -95,16 +99,16 @@ def gradient_stops(color: str, alpha: float) -> str:
 
 
 def shadow_frame(prefix: str, fill: str, color: str, alpha: float, title: int,
-                 rim: str) -> tuple[list[str], list[str]]:
+                 rim: str, r: int) -> tuple[list[str], list[str]]:
     """Nine frame elements: the shadow around the window and the title bar along the top.
 
     Each element is drawn in its own coordinates and moved apart on the canvas.
     The shadow is a rectangle the size of the window, moved down by SHADOW_OFFSET and faded over
-    SHADOW_RADIUS, built from linear gradients along the sides and radial ones at the corners.
+    `r` pixels, built from linear gradients along the sides and radial ones at the corners.
     A 1 px rim lies just outside the window, inside the shadow area, so it outlines the window on dark
     backgrounds without becoming a border that shrinks the window.
     """
-    r, dy = SHADOW_RADIUS, SHADOW_OFFSET
+    dy = SHADOW_OFFSET
     pad_top, pad_bottom = r - dy, r + dy
     defs: list[str] = []
     parts: list[str] = []
@@ -214,24 +218,24 @@ def generate(output: Path, ref: str) -> None:
     button_width = px(BUTTON_WIDTH_DU, du_points)
     icon_sizes = {role: px(dims[token], du_points) for role, token in ICON_DU_TOKENS.items()}
 
+    radius = px(dims[SHADOW_WIDTH_TOKEN], du_points)
+
     icons = {}
     for role, name in DESIGN_SYSTEM_ICONS.items():
         url = DESIGN_SYSTEM.format(ref=ref, path=f"tokens/icons/{name}.svg")
         icons[role] = icon_path(fetch(url), url)
-    for role, name in MATERIAL_ICONS.items():
-        url = MATERIAL.format(name=name)
-        icons[role] = icon_path(fetch(url), url)
 
     output.mkdir(parents=True, exist_ok=True)
 
-    shadow = palette["shadow"][:7]
+    shadow, shadow_alpha = color_alpha(palette["shadow"])
     # The focused window gets the accent outline the design system uses for focus;
     # `border` vanishes on dark backgrounds, so other windows take `border_strong`.
-    defs, active = shadow_frame("decoration", palette["surface"], shadow, SHADOW_ALPHA_ACTIVE, title,
-                                palette["accent"])
+    defs, active = shadow_frame("decoration", palette["surface"], shadow,
+                                SHADOW_ALPHA_ACTIVE * shadow_alpha, title, palette["accent"], radius)
     more_defs, inactive = shadow_frame("decoration-inactive", palette["background"], shadow,
-                                       SHADOW_ALPHA_INACTIVE, title, palette["border_strong"])
-    maximized_x = 6 * (SHADOW_RADIUS + 10)
+                                       SHADOW_ALPHA_INACTIVE * shadow_alpha, title,
+                                       palette["border_strong"], radius)
+    maximized_x = 6 * (radius + 10)
     decoration = (
         ["<defs>" + "".join(defs + more_defs) + "</defs>"]
         + active
@@ -242,7 +246,7 @@ def generate(output: Path, ref: str) -> None:
             f'{rect(maximized_x + 10, 0, 1, title, palette["background"])}</g>',
         ]
     )
-    canvas_height = SHADOW_RADIUS - SHADOW_OFFSET + title + 30 + SHADOW_RADIUS + SHADOW_OFFSET
+    canvas_height = radius - SHADOW_OFFSET + title + 30 + radius + SHADOW_OFFSET
     (output / "decoration.svg").write_text(svg_document(maximized_x + 20, canvas_height, decoration))
 
     clear = (palette["surface"], 0.0)
@@ -301,10 +305,10 @@ def generate(output: Path, ref: str) -> None:
         "ButtonSpacing=0\n"
         "ButtonMarginTop=0\n"
         "ExplicitButtonSpacer=0\n"
-        f"PaddingTop={SHADOW_RADIUS - SHADOW_OFFSET}\n"
-        f"PaddingBottom={SHADOW_RADIUS + SHADOW_OFFSET}\n"
-        f"PaddingLeft={SHADOW_RADIUS}\n"
-        f"PaddingRight={SHADOW_RADIUS}\n"
+        f"PaddingTop={radius - SHADOW_OFFSET}\n"
+        f"PaddingBottom={radius + SHADOW_OFFSET}\n"
+        f"PaddingLeft={radius}\n"
+        f"PaddingRight={radius}\n"
     )
 
     metadata = {
