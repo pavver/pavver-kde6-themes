@@ -103,6 +103,9 @@ else
     data_root="${XDG_DATA_HOME:-${HOME}/.local/share}"
 fi
 lockscreen_target="${data_root}/plasma/shells/pavver-plasma-lockscreen"
+readonly lock_sync="/usr/local/lib/pavver-kde6-themes/pavver-lockscreen-sync"
+readonly lock_pacman_hook="/etc/pacman.d/hooks/90-pavver-lockscreen.hook"
+readonly lock_apt_hook="/etc/apt/apt.conf.d/90-pavver-lockscreen"
 readonly quiet_service="pavver-quiet-shutdown.service"
 readonly sddm_handoff="sddm.service.d/pavver-plymouth-handoff.conf"
 
@@ -188,6 +191,11 @@ if is_selected lockscreen; then
         "${work_dir}/dist/themes/lockscreen/pavver-plasma-lockscreen" \
         "${lockscreen_target}" \
         "metadata.json"
+    # An already activated lock screen follows the updated package without --activate.
+    if [[ "${scope}" == "system" && "${activate}" == false && -x "${lock_sync}" ]]; then
+        install -m 755 "${work_dir}/dist/themes/lockscreen/system/pavver-lockscreen-sync" "${lock_sync}"
+        "${lock_sync}"
+    fi
 fi
 
 if is_selected wallpaper; then
@@ -239,15 +247,19 @@ if [[ "${activate}" == true ]]; then
     if is_selected lockscreen; then
         if [[ "${scope}" == "system" ]]; then
             sys_lock_dir="/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen"
-            sys_lock_backup="/usr/share/plasma/shells/org.kde.plasma.desktop/contents/.lockscreen.orig"
             if [[ -d "${sys_lock_dir}" ]]; then
-                # Plasma upgrades restore stock QML, which makes any earlier backup stale.
-                if ! grep -q LockScreenBackend "${sys_lock_dir}/LockScreenUi.qml"; then
-                    rm -rf -- "${sys_lock_backup}"
-                    cp -a -- "${sys_lock_dir}" "${sys_lock_backup}"
-                    rm -rf -- "${sys_lock_backup}/LockScreenBackend.qml" "${sys_lock_backup}/PavverTheme"
+                lock_system="${work_dir}/dist/themes/lockscreen/system"
+                install -D -m 755 "${lock_system}/pavver-lockscreen-sync" "${lock_sync}"
+                # Plasma upgrades overwrite the stock shell QML, so the package manager restores pavver after them.
+                if command -v pacman >/dev/null 2>&1; then
+                    install -D -m 644 "${lock_system}/90-pavver-lockscreen.hook" "${lock_pacman_hook}"
+                    echo "Installed ${lock_pacman_hook}."
                 fi
-                cp -a -- "${work_dir}/dist/themes/lockscreen/pavver-plasma-lockscreen/contents/lockscreen/." "${sys_lock_dir}/"
+                if [[ -d /etc/apt/apt.conf.d ]]; then
+                    install -m 644 "${lock_system}/90-pavver-lockscreen.apt.conf" "${lock_apt_hook}"
+                    echo "Installed ${lock_apt_hook}."
+                fi
+                "${lock_sync}"
                 echo "Activated the lock screen in KDE Plasma 6 (desktop session and panels preserved)."
             else
                 echo "Warning: ${sys_lock_dir} not found; lock screen installed as standalone package only." >&2

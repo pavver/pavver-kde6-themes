@@ -130,6 +130,17 @@ if is_selected lockscreen; then
     if [[ "${scope}" == "system" ]]; then
         sys_lock_dir="/usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen"
         sys_lock_backup="/usr/share/plasma/shells/org.kde.plasma.desktop/contents/.lockscreen.orig"
+        # Remove the upgrade hooks first, so nothing copies pavver back during the restore.
+        for lock_file in \
+            /etc/pacman.d/hooks/90-pavver-lockscreen.hook \
+            /etc/apt/apt.conf.d/90-pavver-lockscreen \
+            /usr/local/lib/pavver-kde6-themes/pavver-lockscreen-sync; do
+            if [[ -e "${lock_file}" ]]; then
+                rm -f -- "${lock_file}"
+                printf 'Removed %s\n' "${lock_file}"
+            fi
+        done
+        rmdir --ignore-fail-on-non-empty /usr/local/lib/pavver-kde6-themes 2>/dev/null || true
         if [[ -d "${sys_lock_backup}" ]]; then
             if grep -q LockScreenBackend "${sys_lock_dir}/LockScreenUi.qml"; then
                 rm -rf -- "${sys_lock_dir}"

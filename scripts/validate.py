@@ -106,6 +106,9 @@ def main() -> int:
         "contents/lockscreen/qmldir",
         "contents/lockscreen/PavverTheme/qmldir",
     ])
+    require_files(dist / "themes/lockscreen/system", [
+        "pavver-lockscreen-sync", "90-pavver-lockscreen.hook", "90-pavver-lockscreen.apt.conf",
+    ])
     require_files(wallpaper, [
         "metadata.json", "preview.png", "LICENSE",
         "contents/ui/main.qml", "contents/ui/config.qml",

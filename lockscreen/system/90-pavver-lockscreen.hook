@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen/*
+Target = usr/share/plasma/shells/pavver-plasma-lockscreen/contents/lockscreen/*
+
+[Action]
+Description = Restoring the pavver lock screen after a Plasma upgrade...
+When = PostTransaction
+Exec = /usr/local/lib/pavver-kde6-themes/pavver-lockscreen-sync

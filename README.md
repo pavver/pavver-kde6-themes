@@ -112,6 +112,10 @@ SDDM, Plymouth та системна заміна екрана блокуван�
 
 Активація екрана блокування виконується системно (`sudo ./install.sh --system --component lockscreen --activate`), що інтегрує тему безпосередньо у системну оболонку Plasma із резервною копією оригіналу (`.lockscreen.orig`). Параметр `ShellPackage` у `plasmashellrc` не змінюється, завдяки чому робочий стіл, панелі завдань, віджети та трей залишаються на 100% неушкодженими. При деінсталяції (`sudo ./uninstall.sh --system`) оригінальний екран блокування повністю відновлюється.
 
+Оновлення Plasma перезаписують стокові QML-файли оболонки, тому активація також встановлює `/usr/local/lib/pavver-kde6-themes/pavver-lockscreen-sync` і хук пакетного менеджера: `/etc/pacman.d/hooks/90-pavver-lockscreen.hook` на Arch або `/etc/apt/apt.conf.d/90-pavver-lockscreen` на Debian.
+Після кожного оновлення хук повертає pavver і оновлює резервну копію стокових файлів.
+Перевірити стан вручну: `/usr/local/lib/pavver-kde6-themes/pavver-lockscreen-sync --check`.
+
 
 ## Пакування
 

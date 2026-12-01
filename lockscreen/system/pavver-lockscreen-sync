@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Puts the pavver lock screen into Plasma's desktop shell.
+# Plasma upgrades overwrite that shell's stock QML, so the package manager hook runs this again after them.
+
+set -Eeuo pipefail
+umask 022
+
+root=""
+check_only=false
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --root)
+            [[ $# -ge 2 ]] || { echo "Missing value for --root" >&2; exit 2; }
+            root="${2%/}"
+            shift 2
+            ;;
+        --check)
+            check_only=true
+            shift
+            ;;
+        -h|--help)
+            echo "Usage: pavver-lockscreen-sync [--check] [--root DIR]"
+            exit 0
+            ;;
+        *)
+            echo "Unknown argument: $1" >&2
+            exit 2
+            ;;
+    esac
+done
+
+readonly source_dir="${root}/usr/share/plasma/shells/pavver-plasma-lockscreen/contents/lockscreen"
+readonly shell_dir="${root}/usr/share/plasma/shells/org.kde.plasma.desktop/contents"
+readonly lock_dir="${shell_dir}/lockscreen"
+readonly backup_dir="${shell_dir}/.lockscreen.orig"
+
+if [[ ! -f "${source_dir}/LockScreenUi.qml" ]]; then
+    echo "pavver lock screen is not installed in ${source_dir}; nothing to do."
+    exit 0
+fi
+if [[ ! -d "${lock_dir}" ]]; then
+    echo "Plasma desktop shell has no ${lock_dir}; nothing to do." >&2
+    exit 0
+fi
+
+in_sync() {
+    local relative
+    while IFS= read -r -d '' relative; do
+        cmp -s -- "${source_dir}/${relative}" "${lock_dir}/${relative}" || return 1
+    done < <(cd -- "${source_dir}" && find . -type f -print0)
+}
+
+if in_sync; then
+    echo "pavver lock screen is in place."
+    exit 0
+fi
+if [[ "${check_only}" == true ]]; then
+    echo "pavver lock screen is missing or outdated in ${lock_dir}."
+    exit 1
+fi
+
+# Keep a copy of the current stock QML, so uninstall can bring it back.
+if ! grep -q LockScreenBackend -- "${lock_dir}/LockScreenUi.qml" 2>/dev/null; then
+    rm -rf -- "${backup_dir}"
+    cp -R -- "${lock_dir}" "${backup_dir}"
+    rm -rf -- "${backup_dir}/LockScreenBackend.qml" "${backup_dir}/PavverTheme"
+fi
+
+# Copy without preserving the source owner: these files run in every user's lock screen.
+rm -rf -- "${lock_dir}/PavverTheme"
+cp -R -- "${source_dir}/." "${lock_dir}/"
+(
+    cd -- "${source_dir}"
+    find . -mindepth 1 -maxdepth 1 -print0
+) | while IFS= read -r -d '' entry; do
+    target="${lock_dir}/${entry#./}"
+    find "${target}" -type d -exec chmod 755 {} +
+    find "${target}" -type f -exec chmod 644 {} +
+    if [[ ${EUID} -eq 0 ]]; then
+        chown -R root:root -- "${target}"
+    fi
+done
+
+echo "Restored the pavver lock screen in ${lock_dir}."

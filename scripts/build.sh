@@ -56,6 +56,9 @@ for required_path in \
     lockscreen/contents/lockscreen/qmldir \
     lockscreen/preview.png \
     lockscreen/preview_screensaver.png \
+    lockscreen/system/pavver-lockscreen-sync \
+    lockscreen/system/90-pavver-lockscreen.hook \
+    lockscreen/system/90-pavver-lockscreen.apt.conf \
     wallpaper/metadata.json \
     wallpaper/contents/ui/main.qml \
     wallpaper/contents/ui/config.qml \
@@ -138,6 +141,10 @@ cp -a -- "${SHARED_DIR}" "${lock_target}/contents/lockscreen/PavverTheme"
 for preview in "${ROOT_DIR}"/lockscreen/preview*.png; do
     install -m 644 "${preview}" "${lock_target}/$(basename "${preview}")"
 done
+
+lock_system="${staging_dir}/themes/lockscreen/system"
+mkdir -p -- "${lock_system}"
+install -m 644 "${ROOT_DIR}"/lockscreen/system/* "${lock_system}/"
 
 install -m 644 "${ROOT_DIR}/wallpaper/metadata.json" "${wallpaper_target}/metadata.json"
 install -m 644 "${ROOT_DIR}/lockscreen/preview_screensaver.png" "${wallpaper_target}/preview.png"
