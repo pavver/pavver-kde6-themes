@@ -131,6 +131,15 @@ build_component \
     "${ROOT_DIR}/splash/README.md"
 
 build_component \
+    pavver-window-decoration \
+    "${work_dir}/dist/themes/decoration/pavver" \
+    /usr/share/aurorae/themes/pavver \
+    'kwin-wayland (>= 4:6.0) | kwin-x11 (>= 4:6.0)' \
+    'pavver window decoration for Plasma 6' \
+    'Installs an Aurorae title bar and window frame visible in Window Decorations settings.' \
+    "${ROOT_DIR}/decoration/README.md"
+
+build_component \
     pavver-plymouth \
     "${work_dir}/dist/themes/plymouth/pavver" \
     /usr/share/plymouth/themes/pavver \
@@ -152,13 +161,13 @@ install -m 644 "${ROOT_DIR}/README.md" "${meta_root}/usr/share/doc/pavver-kde6-t
     printf 'Architecture: all\n'
     printf 'Multi-Arch: foreign\n'
     printf 'Maintainer: pavver <pavvers1@gmail.com>\n'
-    printf 'Depends: pavver-sddm-theme (= %s), pavver-plasma-lockscreen (= %s), pavver-wallpaper (= %s), pavver-splash (= %s)\n' \
-        "${VERSION}" "${VERSION}" "${VERSION}" "${VERSION}"
+    printf 'Depends: pavver-sddm-theme (= %s), pavver-plasma-lockscreen (= %s), pavver-wallpaper (= %s), pavver-splash (= %s), pavver-window-decoration (= %s)\n' \
+        "${VERSION}" "${VERSION}" "${VERSION}" "${VERSION}" "${VERSION}"
     printf 'Suggests: pavver-plymouth (= %s)\n' "${VERSION}"
     printf 'Installed-Size: 1\n'
     printf 'Homepage: https://github.com/pavver/pavver-kde6-themes\n'
     printf 'Description: Complete pavver visual theme family for KDE Plasma 6\n'
-    printf ' Pulls in the SDDM, lock screen, animated wallpaper, and splash packages.\n'
+    printf ' Pulls in the SDDM, lock screen, animated wallpaper, splash, and window decoration packages.\n'
 } > "${meta_root}/DEBIAN/control"
 find "${meta_root}" -type d -exec chmod 755 {} +
 find "${meta_root}" -type f -exec chmod 644 {} +

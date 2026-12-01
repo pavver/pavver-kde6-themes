@@ -66,6 +66,10 @@ for required_path in \
     splash/metadata.json \
     splash/contents/splash/Splash.qml \
     splash/contents/previews/splash.png \
+    decoration/theme/metadata.json \
+    decoration/theme/pavverrc \
+    decoration/theme/decoration.svg \
+    decoration/theme/close.svg \
     plymouth/pavver.plymouth \
     plymouth/pavver.script \
     plymouth/pavver-quiet-shutdown.service \
@@ -141,6 +145,11 @@ cp -a -- "${SHARED_DIR}" "${lock_target}/contents/lockscreen/PavverTheme"
 for preview in "${ROOT_DIR}"/lockscreen/preview*.png; do
     install -m 644 "${preview}" "${lock_target}/$(basename "${preview}")"
 done
+
+decoration_target="${staging_dir}/themes/decoration/pavver"
+mkdir -p -- "${decoration_target}"
+install -m 644 "${ROOT_DIR}"/decoration/theme/* "${decoration_target}/"
+install -m 644 "${ROOT_DIR}/LICENSE" "${decoration_target}/LICENSE"
 
 lock_system="${staging_dir}/themes/lockscreen/system"
 mkdir -p -- "${lock_system}"

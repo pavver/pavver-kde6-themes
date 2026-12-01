@@ -9,7 +9,7 @@ usage() {
     cat <<'EOF'
 Usage: ./uninstall.sh [--user|--system] [--component NAME]
 
-Components: all, sddm, lockscreen, wallpaper, splash, plymouth
+Components: all, sddm, lockscreen, wallpaper, splash, decoration, plymouth
 Use the distribution package manager instead when the files are package-managed.
 EOF
 }
@@ -42,7 +42,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "${component}" in
-    all|sddm|lockscreen|wallpaper|splash|plymouth) ;;
+    all|sddm|lockscreen|wallpaper|splash|decoration|plymouth) ;;
     *)
         echo "Unknown component: ${component}" >&2
         exit 2
@@ -168,6 +168,50 @@ if is_selected lockscreen; then
                 --key ShellPackage "org.kde.plasma.desktop" --notify
             echo "Restored plasmashellrc ShellPackage to org.kde.plasma.desktop."
         fi
+    fi
+fi
+
+if is_selected decoration; then
+    remove_tree "${data_root}/aurorae/themes/pavver" metadata.json
+    if [[ -d "${data_root}/fonts/pavver" ]]; then
+        rm -rf -- "${data_root}/fonts/pavver"
+        echo "Removed ${data_root}/fonts/pavver."
+    fi
+    if [[ "${scope}" == "user" ]] && command -v kreadconfig6 >/dev/null 2>&1 \
+        && command -v kwriteconfig6 >/dev/null 2>&1 \
+        && [[ "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme)" == "__aurorae__svg__pavver" ]]; then
+        previous_decoration="${XDG_STATE_HOME:-${HOME}/.local/state}/pavver-kde6-themes/previous-decoration"
+        declare -A previous=([library]="" [theme]="" [BorderSize]="" [BorderSizeAuto]="")
+        if [[ -f "${previous_decoration}" ]]; then
+            while IFS= read -r line; do
+                if [[ -v "previous[${line%%=*}]" ]]; then
+                    previous["${line%%=*}"]="${line#*=}"
+                fi
+            done < "${previous_decoration}"
+            rm -f -- "${previous_decoration}"
+        fi
+        for key in library theme BorderSize BorderSizeAuto; do
+            key_value="${key}=${previous[${key}]}"
+            if [[ -n "${key_value#*=}" ]]; then
+                kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key "${key_value%%=*}" "${key_value#*=}"
+            else
+                kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key "${key_value%%=*}" --delete
+            fi
+        done
+        previous_title_font="${previous_decoration%/*}/previous-title-font"
+        if [[ -f "${previous_title_font}" ]]; then
+            IFS= read -r font_value < "${previous_title_font}" || font_value=""
+            if [[ -n "${font_value}" ]]; then
+                kwriteconfig6 --file kdeglobals --group WM --key activeFont "${font_value}"
+            else
+                kwriteconfig6 --file kdeglobals --group WM --key activeFont --delete
+            fi
+            rm -f -- "${previous_title_font}"
+        fi
+        if command -v qdbus6 >/dev/null 2>&1; then
+            qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+        fi
+        echo "Restored the previous window decoration."
     fi
 fi
 

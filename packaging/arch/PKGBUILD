@@ -5,6 +5,7 @@ pkgname=(
   pavver-plasma-lockscreen
   pavver-wallpaper
   pavver-splash
+  pavver-window-decoration
   pavver-plymouth
   pavver-kde6-themes
 )
@@ -79,6 +80,17 @@ package_pavver-splash() {
     "${pkgdir}/usr/share/doc/${pkgname}/README.md"
 }
 
+package_pavver-window-decoration() {
+  pkgdesc='pavver window decoration for Plasma 6'
+  depends=('kwin>=6.0')
+
+  install -d "${pkgdir}/usr/share/aurorae/themes"
+  cp -a "${srcdir}/pavver-dist/themes/decoration/pavver" \
+    "${pkgdir}/usr/share/aurorae/themes/"
+  install -Dm644 "${srcdir}/${_project}-${pkgver}/LICENSE" \
+    "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
+
 package_pavver-plymouth() {
   pkgdesc='pavver boot and shutdown screen for Plymouth'
   depends=('plymouth')
@@ -102,6 +114,7 @@ package_pavver-kde6-themes() {
     "pavver-plasma-lockscreen=${pkgver}-${pkgrel}"
     "pavver-wallpaper=${pkgver}-${pkgrel}"
     "pavver-splash=${pkgver}-${pkgrel}"
+    "pavver-window-decoration=${pkgver}-${pkgrel}"
   )
   # Plymouth changes the initramfs, so it stays an explicit choice.
   optdepends=('pavver-plymouth: boot and shutdown screen')

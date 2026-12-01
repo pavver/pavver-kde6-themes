@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "aurorae",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "pavver"
+            }
+        ],
+        "Category": "Plasma 6 Window Decorations",
+        "Description": "pavver window decoration from the Operator design system",
+        "EnabledByDefault": true,
+        "Id": "pavver",
+        "License": "GPL-3.0-or-later",
+        "Name": "pavver",
+        "ServiceTypes": [
+            "aurorae"
+        ],
+        "Version": "1.0"
+    },
+    "X-Pavver-DesignSystemRef": "220c6c63aca699f000fcd69be6e6b12833e6b60d"
+}

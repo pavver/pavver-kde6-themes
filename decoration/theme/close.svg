@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="210" viewBox="0 0 48 210">
+<g id="active-center"><rect x="0" y="0" width="48" height="32" fill="#1F1F1F" fill-opacity="0"/><path transform="translate(12 4) scale(0.025) translate(-0 960)" fill="#C5C5C5" d="m291-240-51-51 189-189-189-189 51-51 189 189 189-189 51 51-189 189 189 189-51 51-189-189-189 189Z"/></g>
+<g id="hover-center"><rect x="0" y="42" width="48" height="32" fill="#E8664F" fill-opacity="0.22"/><path transform="translate(12 46) scale(0.025) translate(-0 960)" fill="#E8664F" d="m291-240-51-51 189-189-189-189 51-51 189 189 189-189 51 51-189 189 189 189-51 51-189-189-189 189Z"/></g>
+<g id="pressed-center"><rect x="0" y="84" width="48" height="32" fill="#E8664F" fill-opacity="0.3"/><path transform="translate(12 88) scale(0.025) translate(-0 960)" fill="#E8664F" d="m291-240-51-51 189-189-189-189 51-51 189 189 189-189 51 51-189 189 189 189-51 51-189-189-189 189Z"/></g>
+<g id="inactive-center"><rect x="0" y="126" width="48" height="32" fill="#1F1F1F" fill-opacity="0"/><path transform="translate(12 130) scale(0.025) translate(-0 960)" fill="#5A5A5A" d="m291-240-51-51 189-189-189-189 51-51 189 189 189-189 51 51-189 189 189 189-51 51-189-189-189 189Z"/></g>
+<g id="deactivated-center"><rect x="0" y="168" width="48" height="32" fill="#1F1F1F" fill-opacity="0"/><path transform="translate(12 172) scale(0.025) translate(-0 960)" fill="#5A5A5A" d="m291-240-51-51 189-189-189-189 51-51 189 189 189-189 51 51-189 189 189 189-51 51-189-189-189 189Z"/></g>
+</svg>

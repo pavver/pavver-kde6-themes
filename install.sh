@@ -13,10 +13,10 @@ usage() {
     cat <<'EOF'
 Usage: ./install.sh [--user|--system] [--component NAME] [--activate]
 
-Components: all, sddm, lockscreen, wallpaper, splash, plymouth
+Components: all, sddm, lockscreen, wallpaper, splash, decoration, plymouth
 
 Without --activate, files are installed but no current theme setting is changed.
-User scope installs lockscreen, wallpaper, and splash. SDDM and Plymouth require system scope.
+User scope installs lockscreen, wallpaper, splash, and decoration. SDDM and Plymouth require system scope.
 EOF
 }
 
@@ -52,7 +52,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 case "${component}" in
-    all|sddm|lockscreen|wallpaper|splash|plymouth) ;;
+    all|sddm|lockscreen|wallpaper|splash|decoration|plymouth) ;;
     *)
         echo "Unknown component: ${component}" >&2
         exit 2
@@ -103,6 +103,8 @@ else
     data_root="${XDG_DATA_HOME:-${HOME}/.local/share}"
 fi
 lockscreen_target="${data_root}/plasma/shells/pavver-plasma-lockscreen"
+readonly decoration_theme="__aurorae__svg__pavver"
+state_dir="${XDG_STATE_HOME:-${HOME:-/root}/.local/state}/pavver-kde6-themes"
 readonly lock_sync="/usr/local/lib/pavver-kde6-themes/pavver-lockscreen-sync"
 readonly lock_pacman_hook="/etc/pacman.d/hooks/90-pavver-lockscreen.hook"
 readonly lock_apt_hook="/etc/apt/apt.conf.d/90-pavver-lockscreen"
@@ -212,6 +214,13 @@ if is_selected splash; then
         "metadata.json"
 fi
 
+if is_selected decoration; then
+    install_tree \
+        "${work_dir}/dist/themes/decoration/pavver" \
+        "${data_root}/aurorae/themes/pavver" \
+        "metadata.json"
+fi
+
 if is_selected plymouth; then
     if [[ "${scope}" == "user" ]]; then
         echo "Skipping Plymouth in user scope; use sudo ./install.sh --system."
@@ -294,6 +303,53 @@ if [[ "${activate}" == true ]] && is_selected splash; then
     fi
 fi
 
+if [[ "${activate}" == true ]] && is_selected decoration; then
+    if [[ "${scope}" == "user" ]]; then
+        command -v kwriteconfig6 >/dev/null 2>&1 && command -v kreadconfig6 >/dev/null 2>&1 || {
+            echo "kreadconfig6 and kwriteconfig6 are required to activate the window decoration." >&2
+            exit 1
+        }
+        current_library="$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key library)"
+        current_theme="$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme)"
+        if [[ "${current_theme}" != "${decoration_theme}" ]]; then
+            install -d -m 700 "${state_dir}"
+            for key in library theme BorderSize BorderSizeAuto; do
+                printf '%s=%s\n' "${key}" \
+                    "$(kreadconfig6 --file kwinrc --group org.kde.kdecoration2 --key "${key}")"
+            done > "${state_dir}/previous-decoration"
+        fi
+        # KWin adds the user's border size around any theme; the title bar is the whole decoration.
+        kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSize None
+        kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key BorderSizeAuto false
+        # Plasma 6.8 loads SVG themes through aurorae.v2; older releases only have the first engine.
+        if [[ "${current_library}" != org.kde.kwin.aurorae* ]]; then
+            kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key library org.kde.kwin.aurorae
+        fi
+        kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "${decoration_theme}"
+        # The design system sets every text in Cascadia Code, the window title included.
+        title_font="Cascadia Code,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,,0,0"
+        if command -v fc-list >/dev/null 2>&1 && ! fc-list "Cascadia Code" family | grep -q .; then
+            font_dir="${data_root}/fonts/pavver"
+            install -D -m 644 "${work_dir}/dist/themes/sddm/pavver-sddm-theme/PavverTheme/fonts/CascadiaCode.ttf" \
+                "${font_dir}/CascadiaCode.ttf"
+            command -v fc-cache >/dev/null 2>&1 && fc-cache -f "${font_dir}" >/dev/null 2>&1 || true
+            echo "Installed Cascadia Code in ${font_dir}."
+        fi
+        current_font="$(kreadconfig6 --file kdeglobals --group WM --key activeFont)"
+        if [[ "${current_font}" != "${title_font}" && ! -f "${state_dir}/previous-title-font" ]]; then
+            install -d -m 700 "${state_dir}"
+            printf '%s\n' "${current_font}" > "${state_dir}/previous-title-font"
+        fi
+        kwriteconfig6 --file kdeglobals --group WM --key activeFont "${title_font}"
+        if command -v qdbus6 >/dev/null 2>&1; then
+            qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || true
+        fi
+        echo "Activated the window decoration."
+    else
+        echo "The window decoration is selected per user. Run: ./install.sh --user --component decoration --activate"
+    fi
+fi
+
 if [[ "${activate}" == true ]] && is_selected plymouth && [[ "${scope}" == "system" ]]; then
     if command -v plymouth-set-default-theme >/dev/null 2>&1; then
         plymouth-set-default-theme pavver
@@ -309,6 +365,9 @@ fi
 
 if is_selected wallpaper; then
     echo "Select 'pavver Animated Wallpaper' in Desktop and Wallpaper settings."
+fi
+if is_selected decoration && [[ "${activate}" == false ]]; then
+    echo "Select 'pavver' in Window Decorations settings, or run: ./install.sh --user --component decoration --activate"
 fi
 if is_selected splash && [[ "${activate}" == false ]]; then
     echo "Select 'pavver Splash' in Splash Screen settings, or run: ./install.sh --user --component splash --activate"

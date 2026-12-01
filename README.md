@@ -35,6 +35,7 @@ pavver-kde6-themes/
 ├── lockscreen/               # Тема й адаптер KScreenLocker для Plasma 6
 ├── wallpaper/                # Нативний плагін Plasma/Wallpaper
 ├── splash/                   # Заставка запуску Plasma
+├── decoration/               # Рамка вікон (Aurorae), згенерована з дизайн-системи
 └── plymouth/                 # Екран завантаження й вимкнення
 ```
 
@@ -110,8 +111,9 @@ sudo ./install.sh --system --component sddm --activate
 sudo ./install.sh --system --component lockscreen --activate
 ```
 
-Встановлення для користувача додає пакет екрана блокування, шпалери та заставку запуску.
-Заставка вибирається окремо для кожного користувача: `./install.sh --user --component splash --activate`.
+Встановлення для користувача додає пакет екрана блокування, шпалери, заставку запуску та рамку вікон.
+Заставка й рамка вибираються окремо для кожного користувача: `./install.sh --user --activate` вмикає обидві.
+Рамку вікон описано в [`decoration/README.md`](decoration/README.md).
 SDDM, Plymouth та системна заміна екрана блокування встановлюються із `--system`.
 Екран завантаження описано в [`plymouth/README.md`](plymouth/README.md).
 Інсталятори окремих компонентів залишаються сумісними обгортками над головним інсталятором.
