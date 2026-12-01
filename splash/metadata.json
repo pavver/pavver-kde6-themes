@@ -8,11 +8,11 @@
             }
         ],
         "Category": "Appearance",
-        "Description": "Pavver startup splash screen for KDE Plasma 6",
+        "Description": "pavver startup splash screen for KDE Plasma 6",
         "Icon": "preferences-desktop-theme",
         "Id": "pavver-splash",
         "License": "GPL-3.0-or-later",
-        "Name": "Pavver Splash",
+        "Name": "pavver Splash",
         "Version": "1.0.0",
         "Website": "https://github.com/pavver/pavver-kde6-themes"
     },

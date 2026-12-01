@@ -181,4 +181,4 @@ fi
 mv -- "${staging_dir}" "${output_dir}"
 staging_dir=""
 
-printf 'Built Pavver themes in %s\n' "${output_dir}"
+printf 'Built pavver themes in %s\n' "${output_dir}"

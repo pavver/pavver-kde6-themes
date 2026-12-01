@@ -9,7 +9,7 @@ Window {
     minimumWidth: 640
     minimumHeight: 480
     visible: true
-    title: "Pavver SDDM screensaver preview"
+    title: "pavver SDDM screensaver preview"
 
     SddmTheme.LoginScreen {
         anchors.fill: parent

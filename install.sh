@@ -308,13 +308,13 @@ if [[ "${activate}" == true ]] && is_selected plymouth && [[ "${scope}" == "syst
 fi
 
 if is_selected wallpaper; then
-    echo "Select 'Pavver Animated Wallpaper' in Desktop and Wallpaper settings."
+    echo "Select 'pavver Animated Wallpaper' in Desktop and Wallpaper settings."
 fi
 if is_selected splash && [[ "${activate}" == false ]]; then
-    echo "Select 'Pavver Splash' in Splash Screen settings, or run: ./install.sh --user --component splash --activate"
+    echo "Select 'pavver Splash' in Splash Screen settings, or run: ./install.sh --user --component splash --activate"
 fi
 if is_selected sddm && [[ "${scope}" == "system" && "${activate}" == false ]]; then
-    echo "Select 'Pavver SDDM Theme' in Login Screen settings, or rerun with --activate."
+    echo "Select 'pavver SDDM Theme' in Login Screen settings, or rerun with --activate."
 fi
 if is_selected plymouth && [[ "${scope}" == "system" && "${activate}" == false ]]; then
     echo "To activate the boot screen, rerun with: sudo ./install.sh --system --component plymouth --activate"

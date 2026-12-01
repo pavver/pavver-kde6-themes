@@ -13,7 +13,7 @@ Window {
     minimumWidth: 640
     minimumHeight: 480
     visible: true
-    title: "Pavver shared UI preview"
+    title: "pavver shared UI preview"
     color: Pavver.Theme.screenBackground
 
     readonly property bool showBanner: height >= 520 && width >= 750
@@ -64,7 +64,7 @@ Window {
         id: users
         ListElement {
             name: "pavver"
-            realName: "Pavver"
+            realName: "pavver"
             icon: ""
             iconName: ""
         }

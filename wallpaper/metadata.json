@@ -8,11 +8,11 @@
             }
         ],
         "Category": "Appearance",
-        "Description": "Animated Pavver background for KDE Plasma 6",
+        "Description": "Animated pavver background for KDE Plasma 6",
         "Icon": "preferences-desktop-wallpaper",
         "Id": "pavver-wallpaper",
         "License": "GPL-3.0-or-later",
-        "Name": "Pavver Animated Wallpaper",
+        "Name": "pavver Animated Wallpaper",
         "Version": "1.0.0",
         "Website": "https://github.com/pavver/pavver-kde6-themes"
     },

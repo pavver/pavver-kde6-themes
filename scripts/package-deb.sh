@@ -99,8 +99,8 @@ build_component \
     "${work_dir}/dist/themes/sddm/pavver-sddm-theme" \
     /usr/share/sddm/themes/pavver-sddm-theme \
     'sddm (>= 0.20), plasma-workspace (>= 6.0), qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-window, qml6-module-qtquick-shapes, qml6-module-qt5compat-graphicaleffects, qml6-module-org-kde-kirigami, qml6-module-org-kde-plasma-workspace' \
-    'Pavver login theme for Qt 6 SDDM' \
-    'Installs the standalone Pavver SDDM theme and its System Settings preview.' \
+    'pavver login theme for Qt 6 SDDM' \
+    'Installs the standalone pavver SDDM theme and its System Settings preview.' \
     "${ROOT_DIR}/sddm/README.md"
 
 build_component \
@@ -108,8 +108,8 @@ build_component \
     "${work_dir}/dist/themes/lockscreen/pavver-plasma-lockscreen" \
     /usr/share/plasma/shells/pavver-plasma-lockscreen \
     'plasma-desktop (>= 6.0), plasma-workspace (>= 6.0), qml6-module-org-kde-ksvg, qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-window, qml6-module-qtquick-shapes, qml6-module-qt5compat-graphicaleffects, qml6-module-org-kde-kirigami, qml6-module-org-kde-plasma-workspace' \
-    'Pavver lock screen shell package for Plasma 6' \
-    'Installs the standalone Pavver lock screen and release preview assets.' \
+    'pavver lock screen shell package for Plasma 6' \
+    'Installs the standalone pavver lock screen and release preview assets.' \
     "${ROOT_DIR}/lockscreen/README.md"
 
 build_component \
@@ -117,7 +117,7 @@ build_component \
     "${work_dir}/dist/themes/wallpaper/pavver-wallpaper" \
     /usr/share/plasma/wallpapers/pavver-wallpaper \
     'plasma-workspace (>= 6.0), qml6-module-qtquick, qml6-module-qtquick-controls, qml6-module-qtquick-window, qml6-module-qtquick-shapes, qml6-module-qt5compat-graphicaleffects, qml6-module-org-kde-kirigami, qml6-module-org-kde-taskmanager' \
-    'Pavver animated wallpaper for Plasma 6' \
+    'pavver animated wallpaper for Plasma 6' \
     'Installs a configurable animated wallpaper visible in Desktop settings.' \
     "${ROOT_DIR}/wallpaper/README.md"
 
@@ -126,7 +126,7 @@ build_component \
     "${work_dir}/dist/themes/splash/pavver-splash" \
     /usr/share/plasma/look-and-feel/pavver-splash \
     'plasma-workspace (>= 6.0), qml6-module-qtquick, qml6-module-qtquick-window, qml6-module-qtquick-shapes, qml6-module-qt5compat-graphicaleffects' \
-    'Pavver startup splash screen for Plasma 6' \
+    'pavver startup splash screen for Plasma 6' \
     'Installs a startup splash screen visible in Splash Screen settings.' \
     "${ROOT_DIR}/splash/README.md"
 
@@ -135,7 +135,7 @@ build_component \
     "${work_dir}/dist/themes/plymouth/pavver" \
     /usr/share/plymouth/themes/pavver \
     'plymouth' \
-    'Pavver boot and shutdown screen for Plymouth' \
+    'pavver boot and shutdown screen for Plymouth' \
     'Installs a Plymouth theme, a service that keeps shutdown messages off the console, and a smooth handoff to SDDM.' \
     "${ROOT_DIR}/plymouth/README.md" \
     "${work_dir}/dist/themes/plymouth/systemd"
@@ -157,7 +157,7 @@ install -m 644 "${ROOT_DIR}/README.md" "${meta_root}/usr/share/doc/pavver-kde6-t
     printf 'Suggests: pavver-plymouth (= %s)\n' "${VERSION}"
     printf 'Installed-Size: 1\n'
     printf 'Homepage: https://github.com/pavver/pavver-kde6-themes\n'
-    printf 'Description: Complete Pavver visual theme family for KDE Plasma 6\n'
+    printf 'Description: Complete pavver visual theme family for KDE Plasma 6\n'
     printf ' Pulls in the SDDM, lock screen, animated wallpaper, and splash packages.\n'
 } > "${meta_root}/DEBIAN/control"
 find "${meta_root}" -type d -exec chmod 755 {} +

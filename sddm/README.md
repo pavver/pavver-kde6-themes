@@ -1,7 +1,7 @@
-# Тема Pavver для SDDM
+# Тема pavver для SDDM
 
 <div align="center">
-  <img src="preview.png" alt="Прев’ю теми Pavver для SDDM" width="85%" />
+  <img src="preview.png" alt="Прев’ю теми pavver для SDDM" width="85%" />
   <p><em>Сучасна, самостійна та адаптивна тема для SDDM (Qt 6) з анімацією, типографікою Cascadia Code та тактильним зворотним зв'язком.</em></p>
 </div>
 

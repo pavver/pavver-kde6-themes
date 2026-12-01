@@ -8,11 +8,11 @@
             }
         ],
         "Category": "Appearance",
-        "Description": "Pavver Lock Screen with Animated Screensaver for KDE Plasma 6",
+        "Description": "pavver Lock Screen with Animated Screensaver for KDE Plasma 6",
         "Icon": "system-lock-screen",
         "Id": "pavver-plasma-lockscreen",
         "License": "GPL-3.0-or-later",
-        "Name": "Pavver Lock Screen",
+        "Name": "pavver Lock Screen",
         "Version": "1.0.0",
         "Website": "https://github.com/pavver/pavver-plasma-lockscreen"
     },

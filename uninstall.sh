@@ -121,7 +121,7 @@ if is_selected sddm; then
                 '^[[:space:]]*Current[[:space:]]*=[[:space:]]*pavver-sddm-theme[[:space:]]*$' \
                 /etc/sddm.conf.d/zz-pavver-theme.conf; then
             rm -f -- /etc/sddm.conf.d/zz-pavver-theme.conf
-            echo "Removed the Pavver SDDM activation drop-in."
+            echo "Removed the pavver SDDM activation drop-in."
         fi
     fi
 fi
@@ -150,7 +150,7 @@ if is_selected lockscreen; then
                 # A Plasma upgrade already restored newer stock QML; the backup is older.
                 rm -rf -- "${sys_lock_backup}" \
                     "${sys_lock_dir}/LockScreenBackend.qml" "${sys_lock_dir}/PavverTheme"
-                echo "Removed Pavver leftovers; the stock lock screen was already restored."
+                echo "Removed pavver leftovers; the stock lock screen was already restored."
             fi
         fi
         remove_tree "/usr/share/plasma/shells/pavver-plasma-lockscreen" metadata.json

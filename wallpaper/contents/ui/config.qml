@@ -11,6 +11,6 @@ Kirigami.FormLayout {
     Controls.CheckBox {
         id: animationsCheckBox
         Kirigami.FormData.label: qsTr("Motion:")
-        text: qsTr("Animate the Pavver banner")
+        text: qsTr("Animate the pavver banner")
     }
 }

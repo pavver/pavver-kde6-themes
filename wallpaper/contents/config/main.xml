@@ -6,7 +6,7 @@
   <kcfgfile name=""/>
   <group name="General">
     <entry name="EnableAnimations" type="Bool">
-      <label>Animate the Pavver banner</label>
+      <label>Animate the pavver banner</label>
       <default>true</default>
     </entry>
   </group>

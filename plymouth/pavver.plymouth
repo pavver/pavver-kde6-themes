@@ -1,6 +1,6 @@
 [Plymouth Theme]
-Name=Pavver
-Description=Pavver boot and shutdown screen
+Name=pavver
+Description=pavver boot and shutdown screen
 ModuleName=script
 
 [script]

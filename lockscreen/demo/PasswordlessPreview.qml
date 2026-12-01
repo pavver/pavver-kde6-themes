@@ -13,7 +13,7 @@ Window {
 
     Component.onCompleted: requestActivate()
     color: "#1a1a1a"
-    title: "Pavver Lock Screen - Passwordless Preview"
+    title: "pavver Lock Screen - Passwordless Preview"
 
     Theme.LockScreenUi {
         anchors.fill: parent

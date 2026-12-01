@@ -1,8 +1,8 @@
-# Тема екрана блокування Pavver для Plasma
+# Тема екрана блокування pavver для Plasma
 
 <div align="center">
-  <img src="preview_unlock.png" alt="Екран блокування Pavver у режимі розблокування" width="48%" />
-  <img src="preview_screensaver.png" alt="Екран блокування Pavver у режимі скрінсейвера" width="48%" />
+  <img src="preview_unlock.png" alt="Екран блокування pavver у режимі розблокування" width="48%" />
+  <img src="preview_screensaver.png" alt="Екран блокування pavver у режимі скрінсейвера" width="48%" />
   <p><em>Фірмова адаптивна тема екрана блокування для <b>KDE Plasma 6</b> з динамічним режимом скрінсейвера, плавною кінематикою, типографікою Cascadia Code та тактильним зворотним зв'язком.</em></p>
 </div>
 
